@@ -6,7 +6,7 @@
 // (`getRowControls()`, read without side effects) and calls
 // `panel.invalidate()`; the panel paints only what is displayed, at most once
 // per frame, nothing while hidden, exactly once when shown again, and nothing
-// when nothing changed.
+// when nothing changed. The paints are counted against a still wall clock.
 import '../testSupport/registerDom.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -238,6 +238,12 @@ test(
       for (let i = 0; i < times; i++)
         for (const id of ids) lifecycle.layers.get(id).panel.invalidate();
     };
+    // From here the wall clock stands still; timers and frames still run.
+    // Rows may show wall-clock text (a feed's "retry 19s" countdown, an
+    // "11m ago" age) that a slow run would see change between two reads when
+    // it crosses a second, and then paint for a change nobody made. The
+    // scene time is stepped explicitly below.
+    t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
     await quiet();
 
     // ── getRowControls() is a read ──────────────────────────────────────────
