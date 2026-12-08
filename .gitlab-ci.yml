@@ -58,7 +58,7 @@ sync:upstream:
         notify "upstream merged cleanly but introduced NEW test/boundary/format failures - NOT pushed to main. Needs manual review."
         exit 1
       fi
-      git push "https://sync-bot:${SYNC_PUSH_TOKEN}@git.tuxhpc.net/homelab/gods-eye-view.git" "$AFTER_SHA:refs/heads/main"
+      git push "https://sync-bot:${SYNC_PUSH_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" "$AFTER_SHA:refs/heads/main"
       notify "merged upstream, no new failures, pushed to main ($(git rev-list --count "$BEFORE_SHA..$AFTER_SHA") new commits)."
 
 build:image:

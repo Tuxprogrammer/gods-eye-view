@@ -11,7 +11,6 @@
  *   #cockpit-signal-stream (signals/news/local)  -> Brief tab
  *   #cockpit-display-panel (CockpitDisplayPortal slots) -> Display tab
  *   #cockpit-radio-panel                         -> Radio tab
- *   #cockpit-entry                               -> body (floating COCKPIT)
  * New nodes: #mobile-cockpit-drawer, #mobile-cockpit-info (in #view-switcher),
  * #mobile-cockpit-nav (prev/next contact proxies that click the originals).
  */
@@ -167,9 +166,6 @@ export function installCockpitDrawer(doc = document, win = window) {
     const node = doc.querySelector(selector);
     if (node) movePanel(node, panes.get(pane), key);
   }
-  // Floating COCKPIT entry: its desktop parent lives in the hidden right rail.
-  const entry = doc.getElementById('cockpit-entry');
-  if (entry) movePanel(entry, doc.body, 'cockpit:entry');
 
   // ---- State -> DOM ------------------------------------------------------
   function syncEmpty() {

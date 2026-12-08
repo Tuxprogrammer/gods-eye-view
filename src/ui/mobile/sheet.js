@@ -10,7 +10,7 @@
  *     #mobile-sheet-close, #mobile-sheet-body >
  *       #mobile-root (button.mobile-tile[data-page]) and
  *       .mobile-page[data-page=<id>] > .mobile-page__body (mount container)
- * Events: listens `gev:mobile-open` {page}.
+ * Events: listens `gev:mobile-open` {page, peek?}.
  */
 import { t } from '../../i18n/index.js';
 import { kitIcon } from '../forkKit.js';
@@ -316,7 +316,13 @@ export function installSheet(doc = document, win = window) {
   };
   const onOpenEvent = (event) => {
     const page = event?.detail?.page;
+    // `peek` keeps the map live above the page, unless that page is already
+    // open in full (the user opened it; a reveal does not shrink it). Without
+    // it the page opens in full, even over a peeking one.
+    const shownInFull =
+      isOpen() && openPage === page && root.dataset.peek !== 'true';
     open(typeof page === 'string' ? page : undefined);
+    setPeek(event?.detail?.peek === true && !shownInFull);
   };
   const onKey = (event) => {
     if (event.key === 'Escape' && isOpen()) close();

@@ -1,142 +1,77 @@
 /**
- * Mobile Context page: the Global Context mode buttons, the Contacts view
- * (actions + awareness list) and the Space Missions view. The nodes are the
- * SAME ones the desktop right rail owns (moved, never cloned) so contextBindings
- * / contextPresentation / the launches layer keep working unchanged.
+ * Mobile Context page: upstream's whole Context panel (#global-context-panel,
+ * ContextView.vue): Inspect with the picked item's card (and its COCKPIT
+ * entry), the lists, Nearby, Space Missions, the radio stations and the
+ * camera list. The node is the SAME one the desktop right rail owns (moved,
+ * never cloned), so ContextView keeps rendering and binding it; the rail
+ * itself stays hidden on a phone (mobile-chrome.css).
  *
- * Why the four view blocks are moved out of #global-context-panel instead of
- * un-collapsing the panel: desktop CSS hides them with
- * `#global-context-panel.collapsed ...`; once they are no longer descendants
- * of the panel those rules simply stop matching, and the panel keeps its
- * persisted collapsed state (share links) untouched.
+ * Radio and the cameras have no pages of their own: upstream keeps them in
+ * Context's Inspect view, shown while their layers are on (Layers page).
+ *
+ * The panel renders its body only while expanded (panel chrome state), so
+ * showing the page expands it; a desktop full-height column is undone. A pick on the map asks upstream's shell to
+ * reveal Context; forkMobileShell.js turns that into this page, peeking.
  */
 import { t } from '../../../i18n/index.js';
 import { registerMobilePage } from '../sheet.js';
-import { movePanel, isPanelMoved } from '../portal.js';
-import { contextTileSummary } from '../context-summary.js';
-import { watch } from 'vue';
-import { useSpaceMissionsStore } from '../../stores/spaceMissions.js';
+import { movePanel } from '../portal.js';
+import { usePanelChromeStore } from '../../stores/panelChrome.js';
 import { applicationPinia } from '../../vueRuntime.js';
+import { UI_MODE_EVENT } from '../../mobileMode.js';
 
+const PANEL_ID = 'global-context-panel';
 const byId = (id) => document.getElementById(id);
-
-const PEEK_TARGETS = [
-  '.space-mission-roster-item',
-  '[data-awareness-action="focus"]',
-  '.military-awareness-target:not(.unavailable)',
-].join(',');
 
 let page = null;
 
-function make(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text) node.textContent = text;
-  return node;
-}
-
+/** The picked item's name, when Inspect shows one. */
 function summary() {
-  return contextTileSummary({
-    mode: byId('global-context-panel')?.getAttribute('data-context-mode'),
-    rosterCount: document.querySelector('[data-mission-roster-count]')
-      ?.textContent,
-  });
+  const title = document
+    .querySelector('#entity-card .entity-card__title')
+    ?.textContent?.trim();
+  return title || t('Picked items, lists, radio, cameras');
 }
 
 /**
- * Mission detail replaces the roster: bring the sheet back to the top.
- * @returns {Function} Stops watching.
+ * Context expanded to a full-height column on the desktop stays so across a
+ * switch to the phone UI: ContextView undocks only for upstream's phone shell
+ * (body.mobile-shell) and Cockpit. Docked, it keeps the other docked views
+ * stowed, and its dock control is hidden in the sheet (mobile-context.css),
+ * so the page presses that control itself.
  */
-function watchMissionDetail(container) {
-  const host = byId('space-mission-panel-host');
-  if (!host || typeof MutationObserver !== 'function') return () => {};
-  const scrollTop = () => {
-    const scroller = container.closest('.mobile-sheet__body');
-    if (scroller) scroller.scrollTop = 0;
-  };
-  let watched = null;
-  const detailObserver = new MutationObserver(() => {
-    if (watched && !watched.hidden) scrollTop();
-  });
-  const watchDetail = () => {
-    const detail = byId('space-mission-panel');
-    if (!detail || detail === watched) return;
-    watched = detail;
-    detailObserver.disconnect();
-    detailObserver.observe(detail, {
-      attributes: true,
-      attributeFilter: ['hidden'],
-    });
-    if (!detail.hidden) scrollTop();
-  };
-  const hostObserver = new MutationObserver(watchDetail);
-  hostObserver.observe(host, { childList: true });
-  watchDetail();
-  return () => {
-    hostObserver.disconnect();
-    detailObserver.disconnect();
-  };
+function undock() {
+  if (!document.body.classList.contains('context-docked')) return;
+  byId(PANEL_ID)
+    ?.querySelector(
+      ".context-dock-btn[aria-pressed='true']:not(.context-search-toggle)",
+    )
+    ?.click();
 }
 
-function mount(container, ctx) {
+function expand() {
+  undock();
+  const chrome = usePanelChromeStore(applicationPinia());
+  if (chrome.panels[PANEL_ID]?.collapsed !== false)
+    chrome.act('toggle', PANEL_ID);
+}
+
+function mount(container) {
   container.classList.add('m-context');
-  let stopMissions = null;
-
-  const modes = document.querySelector('.global-context-modes');
-  const standby = byId('context-mode-standby');
-  const flights = byId('context-flights-view');
-  // Space Missions is a layer with its own panel; its roster and detail
-  // (the host inside that panel) come here.
-  const missions = byId('space-mission-panel-host');
-
-  if (modes) movePanel(modes, container, 'context-modes');
-  // The CONTACTS button explains itself only through a tooltip on desktop.
-  container.append(
-    make(
-      'p',
-      'm-meta m-context__help',
-      t(
-        'Contacts cycles the nearest planes, vessels and installations. Space Missions lists launches and orbital assets. Satellites track independently.',
-      ),
-    ),
-  );
-  if (standby) movePanel(standby, container, 'context-standby');
-  if (flights) movePanel(flights, container, 'context-flights');
-  if (missions) {
-    movePanel(missions, container, 'context-missions');
-    // Out of its rail panel, which hides while the layer is off, the host
-    // hides itself the same way.
-    const store = useSpaceMissionsStore(applicationPinia());
-    stopMissions = watch(
-      () => store.enabled,
-      (on) => {
-        missions.hidden = !on;
-      },
-      { immediate: true },
-    );
+  const panel = byId(PANEL_ID);
+  if (!panel) {
+    const note = document.createElement('p');
+    note.className = 'm-meta';
+    note.textContent = t('Context is unavailable.');
+    container.append(note);
+    return undefined;
   }
-
-  // Selecting a contact or mission flies the camera: peek so it is visible.
-  container.addEventListener('click', (event) => {
-    if (event.target.closest?.(PEEK_TARGETS)) ctx.peek(true);
-  });
-  const stopDetail = watchMissionDetail(container);
-  return () => {
-    stopDetail();
-    stopMissions?.();
-  };
+  movePanel(panel, container, 'context-panel');
+  return undefined;
 }
 
 export function install() {
   if (page) return page;
-  // #cockpit-entry is position:fixed. Inside the (transformed, hidden-when-
-  // closed) sheet it would be clipped, so keep it on <body>. P-Cockpit owns
-  // its final placement; it may re-move it with the same 'cockpit-entry' key.
-  const entry = byId('cockpit-entry');
-  if (entry && !isPanelMoved('cockpit-entry')) {
-    movePanel(entry, document.body, 'cockpit-entry');
-  }
-
   page = registerMobilePage({
     id: 'context',
     title: t('Context'),
@@ -144,25 +79,28 @@ export function install() {
     order: 50,
     summary,
     mount,
+    onShow: expand,
   });
-
-  if (typeof MutationObserver === 'function') {
-    const refresh = () => page.notify();
-    const panel = byId('global-context-panel');
-    if (panel) {
-      new MutationObserver(refresh).observe(panel, {
-        attributes: true,
-        attributeFilter: ['data-context-mode'],
-      });
-    }
-    const count = document.querySelector('[data-mission-roster-count]');
-    if (count) {
-      new MutationObserver(refresh).observe(count, {
-        childList: true,
-        characterData: true,
-        subtree: true,
-      });
-    }
+  undock();
+  window.addEventListener(UI_MODE_EVENT, (event) => {
+    if (event?.detail?.mode === 'mobile') undock();
+  });
+  const panel = byId(PANEL_ID);
+  if (panel && typeof MutationObserver === 'function') {
+    // The tile names the picked item; the card comes and goes inside. Lists
+    // in the panel change often, so the tile refreshes at most twice a second.
+    let pending = 0;
+    const refresh = () => {
+      if (pending) return;
+      pending = setTimeout(() => {
+        pending = 0;
+        page.notify();
+      }, 500);
+    };
+    new MutationObserver(refresh).observe(panel, {
+      childList: true,
+      subtree: true,
+    });
   }
   return page;
 }

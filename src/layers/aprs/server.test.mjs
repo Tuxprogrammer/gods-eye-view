@@ -306,9 +306,28 @@ test('the client logs in with the computed passcode, never transmits, and reconn
   client.stop();
 });
 
+// Value by value: a millisecond timestamp in the snapshot (connectedAt) can
+// hold the passcode's digits by chance, so the JSON text is no test.
 function snapshotLeaksPasscode(client, callsign) {
-  return JSON.stringify(client.snapshot()).includes(String(aprsPasscode(callsign)));
+  const passcode = aprsPasscode(callsign);
+  const leaks = (value) =>
+    typeof value === 'string'
+      ? value.includes(String(passcode))
+      : typeof value === 'number'
+        ? value === passcode
+        : value && typeof value === 'object'
+          ? Object.values(value).some(leaks)
+          : false;
+  return leaks(client.snapshot());
 }
+
+test('the passcode check sees a leaked passcode, not a timestamp that holds its digits', () => {
+  const passcode = aprsPasscode('KQ4VYY');
+  const snap = (snapshot) => ({ snapshot: () => snapshot });
+  assert.equal(snapshotLeaksPasscode(snap({ connectedAt: Number(`17967${passcode}123`) }), 'KQ4VYY'), false);
+  assert.equal(snapshotLeaksPasscode(snap({ login: `user X pass ${passcode}` }), 'KQ4VYY'), true);
+  assert.equal(snapshotLeaksPasscode(snap({ auth: { pass: passcode } }), 'KQ4VYY'), true);
+});
 
 test('a bare callsign logs in with a letter SSID no real station uses; an explicit SSID is kept', () => {
   const make = (callsign, random) =>

@@ -14,8 +14,6 @@ import * as layers from './pages/layers.js';
 import * as scenes from './pages/scenes.js';
 import * as view from './pages/view.js';
 import * as context from './pages/context.js';
-import * as cctv from './pages/cctv.js';
-import * as radio from './pages/radio.js';
 import * as voice from './pages/voice.js';
 import * as more from './pages/more.js';
 import * as cockpit from './pages/cockpit.js';
@@ -29,8 +27,6 @@ const MODULES = [
   ['scenes', scenes],
   ['view', view],
   ['context', context],
-  ['cctv', cctv],
-  ['radio', radio],
   ['voice', voice],
   ['more', more],
   ['cockpit', cockpit],

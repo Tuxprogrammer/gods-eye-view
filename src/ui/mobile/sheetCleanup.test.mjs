@@ -37,3 +37,40 @@ test('a page mounted in the sheet is cleaned up when the sheet is disposed', () 
   again();
   assert.equal(cleaned, 2);
 });
+
+test('a reveal opens a page peeking, but never shrinks a page opened in full', () => {
+  sheet.registerMobilePage({
+    id: 'peek-probe',
+    title: 'Peek',
+    icon: '·',
+    order: 98,
+    mount() {},
+  });
+  const dispose = sheet.installSheet(document, window);
+  const root = document.getElementById('mobile-sheet');
+  const reveal = () =>
+    window.dispatchEvent(
+      new CustomEvent('gev:mobile-open', {
+        detail: { page: 'peek-probe', peek: true },
+      }),
+    );
+  reveal();
+  assert.equal(root.dataset.state, 'open');
+  assert.equal(root.dataset.page, 'peek-probe');
+  assert.equal(root.dataset.peek, 'true');
+  sheet.closeSheet();
+  // Opened by the user in full, then revealed again: it stays full.
+  sheet.openSheet('peek-probe');
+  assert.equal(root.dataset.peek, 'false');
+  reveal();
+  assert.equal(root.dataset.peek, 'false');
+  // A request without peek over a peeking page opens in full.
+  sheet.closeSheet();
+  reveal();
+  assert.equal(root.dataset.peek, 'true');
+  window.dispatchEvent(
+    new CustomEvent('gev:mobile-open', { detail: { page: 'peek-probe' } }),
+  );
+  assert.equal(root.dataset.peek, 'false');
+  dispose();
+});

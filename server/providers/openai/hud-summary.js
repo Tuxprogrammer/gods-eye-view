@@ -10,9 +10,14 @@ import {
   keylessHudSummaryResponse,
 } from '../../../src/hudSummaryResponse.js';
 import { enforceRateLimit, openAiRateLimiter } from './rate-limit.js';
+import { readResponseJsonCapped } from '../common/http.js';
 import { readRequestBody } from '../common/request.js';
 import { OPENAI_HUD_SUMMARY_MODEL_DEFAULT } from './constants.js';
 import { OPENAI_BASE_URL_DEFAULT, resolveOpenAiBaseUrl } from './base-url.js';
+
+// Bound the upstream request through the last byte of the reply.
+const HUD_SUMMARY_TIMEOUT_MS = 10_000;
+const HUD_SUMMARY_MAX_RESPONSE_BYTES = 256 * 1024;
 
 function extractOpenAiResponseText(data) {
   // Chat Completions (the gateway path below).
@@ -191,15 +196,22 @@ async function handleHudSummary(req, res) {
       process.env.OPENAI_HUD_SUMMARY_MODEL || OPENAI_HUD_SUMMARY_MODEL_DEFAULT,
       context,
     );
+    const deadline = AbortSignal.timeout(HUD_SUMMARY_TIMEOUT_MS);
     const response = await fetch(request.url, {
       method: 'POST',
+      redirect: 'error',
+      signal: deadline,
       headers: {
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(request.body),
     });
-    const data = await response.json().catch(() => ({}));
+    const data = await readResponseJsonCapped(
+      response,
+      HUD_SUMMARY_MAX_RESPONSE_BYTES,
+      deadline,
+    ).catch(() => ({}));
     const { summary, feedState } = parseHudSummaryReply(
       extractOpenAiResponseText(data),
       context?.locale,

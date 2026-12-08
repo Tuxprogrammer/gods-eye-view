@@ -110,9 +110,9 @@ merge_ref "upstream/$UPSTREAM_BRANCH" || exit $?
 # fails on an otherwise clean merge.
 if [ "$(git rev-parse HEAD)" != "$before_upstream" ]; then
   node scripts/fork-boundaries.mjs || exit 1
-  if ! git diff --quiet -- scripts/package-boundaries.json; then
+  if ! git diff --quiet -- scripts/package-boundaries.local.json; then
     git commit -q -m "chore(sync): list fork modules in new upstream packages" \
-      -- scripts/package-boundaries.json
+      -- scripts/package-boundaries.local.json
   fi
 fi
 exit 0

@@ -416,26 +416,6 @@ export function formatCostUsd(usd) {
  * SESSION COST TRACKER (state machine)
  * ------------------------------------------------------------------ */
 
-/**
- * Accumulate per-response usage into a running session cost and latch the two
- * threshold crossings.
- *
- * `response.done` usage is PER RESPONSE, not cumulative, so responses sum.
- *
- * Both crossings are independent one-shot latches: each fires on the first
- * `record()` that carries the total at or past its threshold and never again,
- * so one warning line is logged and the cap stop is requested exactly once —
- * even though `record()` keeps being called while the session tears down.
- *
- * The model binding is fixed at construction and never changes: a tracker
- * belongs to exactly one session, priced against the model that session is
- * actually running on. Pass `modelId` (the id the server echoed back) when it
- * is known — it outranks `tier`, because an env override can point a tier at a
- * different model. `tier` alone is only used before a session exists.
- *
- * @param {{tier?: string, modelId?: string,
- *          limits?: {warnUsd?: number, capUsd?: number}}} [options]
- */
 /** Every rate zero: a session served by a local gateway costs nothing. */
 const LOCAL_VOICE_RATES = Object.freeze(
   Object.fromEntries(
@@ -455,6 +435,28 @@ function localVoiceModel(modelId, tier) {
   };
 }
 
+/**
+ * Accumulate per-response usage into a running session cost and latch the two
+ * threshold crossings.
+ *
+ * `response.done` usage is PER RESPONSE, not cumulative, so responses sum.
+ *
+ * Both crossings are independent one-shot latches: each fires on the first
+ * `record()` that carries the total at or past its threshold and never again,
+ * so one warning line is logged and the cap stop is requested exactly once —
+ * even though `record()` keeps being called while the session tears down.
+ *
+ * The model binding is fixed at construction and never changes: a tracker
+ * belongs to exactly one session, priced against the model that session is
+ * actually running on. Pass `modelId` (the id the server echoed back) when it
+ * is known — it outranks `tier`, because an env override can point a tier at a
+ * different model. `tier` alone is only used before a session exists.
+ *
+ * `local` marks a session served by a local gateway: priced at zero.
+ *
+ * @param {{tier?: string, modelId?: string, local?: boolean,
+ *          limits?: {warnUsd?: number, capUsd?: number}}} [options]
+ */
 export function createVoiceCostTracker(options = {}) {
   const model = options.local
     ? localVoiceModel(options.modelId, options.tier)

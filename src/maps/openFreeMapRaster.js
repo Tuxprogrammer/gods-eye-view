@@ -181,7 +181,12 @@ export async function openFreeMapImagerySpec({
     maxLevel: MAX_LEVEL,
     tileSize: TILE_SIZE,
     maxConcurrentRequests: MAX_PENDING,
-    credit: { text: 'OpenFreeMap © OpenMapTiles Data from OpenStreetMap' },
+    // On the map, as these basemaps' terms ask; like Esri's, not only in
+    // Data attribution.
+    credit: {
+      text: 'OpenFreeMap © OpenMapTiles Data from OpenStreetMap',
+      inline: true,
+    },
     async fetchTile({ tile, signal }) {
       signal?.throwIfAborted();
       const canvas = await tiles.renderTile(tile.x, tile.y, tile.level);
@@ -203,7 +208,7 @@ export function cartoImagerySpec(style) {
     tiling: 'webMercator',
     minLevel: 0,
     maxLevel: 20,
-    credit: { text: '© OpenStreetMap contributors © CARTO' },
+    credit: { text: '© OpenStreetMap contributors © CARTO', inline: true },
   });
 }
 

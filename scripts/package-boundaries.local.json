@@ -1,0 +1,300 @@
+{
+  "application": {
+    "modules": ["src/i18n/fork/catalogs.json", "src/fork/manifest.js"]
+  },
+  "i18n": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "openai-provider": {
+    "modules": [
+      "src/fork/mapStacks.js",
+      "src/fork/manifest.js",
+      "server/providers/openai/base-url.js"
+    ]
+  },
+  "visual-input": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "display-groups": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "map-source-controls": {
+    "modules": ["src/fork/mapStacks.js", "src/i18n/fork/catalogs.json"]
+  },
+  "layer-panel": {
+    "modules": [
+      "src/ui/forkRowControls.js",
+      "src/fork/manifest.js",
+      "src/i18n/fork/catalogs.json",
+      "src/ui/layerPanel/ForkRowControls.vue",
+      "src/ui/kit/UiCheckbox.vue"
+    ]
+  },
+  "location-controls": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "radio-controls": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "cctv-controls": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "context-controls": {
+    "modules": ["src/i18n/fork/catalogs.json", "src/fork/manifest.js"]
+  },
+  "cockpit-controls": {
+    "modules": ["src/i18n/fork/catalogs.json", "src/fork/manifest.js"]
+  },
+  "scene-controls": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "ui-shell": {
+    "modules": [
+      "src/fork/mapStacks.js",
+      "src/ui/forkRowControls.js",
+      "src/i18n/fork/catalogs.json",
+      "src/fork/manifest.js",
+      "src/ui/forkMobileShell.js",
+      "src/ui/mobileMode.js",
+      "src/ui/layerPanel/ForkRowControls.vue",
+      "src/maps/openFreeMapRaster.js",
+      "src/ui/kit/UiCheckbox.vue"
+    ],
+    "external": ["maplibre-gl"]
+  },
+  "scenes": {
+    "modules": ["src/i18n/fork/catalogs.json", "src/fork/mapStacks.js"]
+  },
+  "civil-flights": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "military-flights": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "vessel-layer": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "render-cesium-plugin": {
+    "modules": ["src/i18n/fork/catalogs.json", "src/maps/openFreeMapRaster.js"],
+    "external": ["maplibre-gl"]
+  },
+  "render-cesium-unbound": {
+    "modules": ["src/maps/openFreeMapRaster.js"],
+    "external": ["maplibre-gl"]
+  },
+  "recent-imagery": {
+    "modules": ["src/i18n/fork/catalogs.json", "src/maps/openFreeMapRaster.js"],
+    "external": ["maplibre-gl"]
+  },
+  "fire-layer": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "satellites-layer": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "launches-layer": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "installations-layer": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "awareness-layer": {
+    "modules": ["src/i18n/fork/catalogs.json", "src/fork/manifest.js"]
+  },
+  "traffic-layer": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "bikeshare-layer": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "cctv-layer": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "street-level-layer": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "alpr-cameras": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "radio-layer": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "submarine-cables": {
+    "modules": ["src/fork/mapStacks.js", "src/i18n/fork/catalogs.json"]
+  },
+  "maps": {
+    "modules": [
+      "src/i18n/fork/catalogs.json",
+      "src/maps/openFreeMapRaster.js",
+      "src/fork/mapStacks.js"
+    ],
+    "external": ["maplibre-gl"]
+  },
+  "voice-connection": {
+    "modules": ["src/fork/manifest.js", "src/i18n/fork/catalogs.json"]
+  },
+  "application-components": {
+    "modules": [
+      "src/app/layers/fork.js",
+      "src/fork/manifest.js",
+      "src/standalone/forkLayerSources.js",
+      "src/ui/forkRowControls.js",
+      "src/fork/mapStacks.js",
+      "src/i18n/fork/catalogs.json",
+      "src/maps/openFreeMapRaster.js",
+      "src/layers/propagation/model.js",
+      "src/layers/propagation/source.js",
+      "src/layers/propagation/controls.js",
+      "src/layers/propagation/surface.js",
+      "src/layers/propagation/rendering.js",
+      "src/layers/propagation/index.js",
+      "src/app/layers/propagation.js",
+      "src/layers/propagation/stationInteraction.js",
+      "src/layers/propagation/horizon.js",
+      "src/layers/aprs/model.js",
+      "src/layers/aprs/source.js",
+      "src/layers/aprs/controls.js",
+      "src/layers/aprs/rendering.js",
+      "src/layers/aprs/scene.js",
+      "src/ui/mobile/cards-slop.js",
+      "src/layers/aprs/interaction.js",
+      "src/layers/aprs/popups.js",
+      "src/layers/aprs/index.js",
+      "src/app/layers/aprs.js",
+      "src/layers/meshtastic/model.js",
+      "src/layers/meshtastic/hardware.js",
+      "src/layers/meshtastic/source.js",
+      "src/layers/meshtastic/controls.js",
+      "src/layers/meshtastic/serverStatus.js",
+      "src/layers/meshtastic/rendering.js",
+      "src/layers/meshtastic/index.js",
+      "src/app/layers/meshtastic.js",
+      "src/layers/crime/categories.js",
+      "src/layers/crime/model.js",
+      "src/layers/crime/source.js",
+      "src/layers/crime/cards.js",
+      "src/layers/crime/index.js",
+      "src/app/layers/crime.js",
+      "src/ui/forkMobileShell.js",
+      "src/ui/mobileMode.js",
+      "src/ui/layerPanel/ForkRowControls.vue",
+      "src/app/mobileViewerTuning.js",
+      "src/ui/forkKit.js",
+      "src/fork/startupFlight.js"
+    ],
+    "external": ["maplibre-gl"]
+  },
+  "application-layer-construction": {
+    "modules": [
+      "src/app/layers/fork.js",
+      "src/fork/manifest.js",
+      "src/fork/mapStacks.js",
+      "src/i18n/fork/catalogs.json",
+      "src/layers/propagation/model.js",
+      "src/layers/propagation/surface.js",
+      "src/layers/propagation/controls.js",
+      "src/layers/propagation/source.js",
+      "src/layers/propagation/rendering.js",
+      "src/layers/propagation/index.js",
+      "src/app/layers/propagation.js",
+      "src/layers/propagation/stationInteraction.js",
+      "src/layers/propagation/horizon.js",
+      "src/layers/aprs/model.js",
+      "src/layers/aprs/source.js",
+      "src/layers/aprs/controls.js",
+      "src/layers/aprs/rendering.js",
+      "src/layers/aprs/scene.js",
+      "src/ui/mobile/cards-slop.js",
+      "src/layers/aprs/interaction.js",
+      "src/layers/aprs/popups.js",
+      "src/layers/aprs/index.js",
+      "src/app/layers/aprs.js",
+      "src/layers/meshtastic/model.js",
+      "src/layers/meshtastic/hardware.js",
+      "src/layers/meshtastic/source.js",
+      "src/layers/meshtastic/controls.js",
+      "src/layers/meshtastic/serverStatus.js",
+      "src/layers/meshtastic/rendering.js",
+      "src/layers/meshtastic/index.js",
+      "src/app/layers/meshtastic.js",
+      "src/layers/crime/categories.js",
+      "src/layers/crime/model.js",
+      "src/layers/crime/source.js",
+      "src/layers/crime/cards.js",
+      "src/layers/crime/index.js",
+      "src/app/layers/crime.js",
+      "src/ui/forkKit.js",
+      "src/maps/openFreeMapRaster.js",
+      "src/ui/kit/UiIcon.vue",
+      "src/ui/kit/UiCloseButton.vue",
+      "src/ui/rail/classToggle.js",
+      "src/ui/kit/UiButton.vue"
+    ],
+    "external": ["maplibre-gl"]
+  },
+  "application-operations": {
+    "modules": ["src/fork/manifest.js"]
+  },
+  "ui-navigation": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "ui-share-restoration": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "ui-visual-settings": {
+    "modules": ["src/i18n/fork/catalogs.json", "src/fork/mapStacks.js"]
+  },
+  "ui-panel-chrome": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "directions-layer": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "voice-action-schemas": {
+    "modules": [
+      "src/fork/mapStacks.js",
+      "src/fork/manifest.js",
+      "src/i18n/marker.js"
+    ]
+  },
+  "voice-session-controls": {
+    "modules": [
+      "src/fork/manifest.js",
+      "src/i18n/fork/catalogs.json",
+      "src/i18n/marker.js"
+    ]
+  },
+  "transit-standalone": {
+    "modules": ["src/fork/manifest.js", "src/i18n/fork/catalogs.json"]
+  },
+  "transit-layer": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "perimeters": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "gnss": {
+    "modules": ["src/i18n/fork/catalogs.json", "src/fork/manifest.js"]
+  },
+  "ghostmaps": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "drone-airspace": {
+    "modules": ["src/i18n/fork/catalogs.json"]
+  },
+  "air-quality": {
+    "modules": ["src/i18n/fork/catalogs.json", "src/fork/manifest.js"]
+  },
+  "wildlife-sightings": {
+    "modules": ["src/fork/manifest.js", "src/i18n/fork/catalogs.json"]
+  },
+  "share-view-codec": {
+    "modules": ["src/fork/manifest.js", "src/fork/mapStacks.js"]
+  },
+  "tools": {
+    "modules": ["src/fork/mapStacks.js"]
+  },
+  "view": {
+    "modules": ["src/fork/mapStacks.js"]
+  }
+}

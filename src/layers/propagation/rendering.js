@@ -14,7 +14,7 @@ import {
 } from './model.js';
 import { fromDegrees } from '../../geo/ellipsoid.js';
 import { drawOf, findCamera, findFrame } from '../../render/rendererOf.js';
-import { followShellLift } from '../weather/shellRendering.js';
+import { followShellLift } from '../weather/shellPlacement.js';
 import { createHorizonCuller } from './horizon.js';
 
 /** Decode a base64 PNG to RGBA without colour management or premultiplication. */

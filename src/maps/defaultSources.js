@@ -3,11 +3,6 @@ import { photorealUnavailableReason } from './availability.js';
 import { keySetupRequirementEnvVars } from '../keySetupCore.mjs';
 import { t } from '../i18n/index.js';
 import { mapEngine } from './engine.js';
-import { ESRI_ATTRIBUTION_HTML } from './attribution.js';
-import {
-  CARTO_ATTRIBUTION_HTML,
-  OPENFREEMAP_ATTRIBUTION_HTML,
-} from '../fork/mapStacks.js';
 
 /**
  * Select sources and setup guidance without putting provider branches in the
@@ -57,7 +52,8 @@ export function createDefaultMapSources({
           tileset: googleTileset,
         };
       // Fork: CARTO and OpenFreeMap (src/fork/mapStacks.js) come from the
-      // engine's `carto` and `openfreemap` imagery.
+      // engine's `carto` and `openfreemap` imagery. Like Esri, each is
+      // credited by its imagery layer, so the source carries no credit.
       const imageryByKind = {
         ion: () => engineOf().imagery.ion(descriptor.style, ionToken),
         osm: () => engineOf().imagery.osm(),
@@ -66,8 +62,7 @@ export function createDefaultMapSources({
       };
       const imagery =
         imageryByKind[descriptor.kind] ?? (() => engineOf().imagery.esri());
-      const fallbackToOsm = (name, credit) => ({
-        credit,
+      const fallbackToOsm = (name) => ({
         constructionFallback: {
           id: 'osm',
           message: `${name} is unavailable; using OSM`,
@@ -80,12 +75,10 @@ export function createDefaultMapSources({
       });
       const extras =
         descriptor.id === 'esri-imagery'
-          ? fallbackToOsm('Esri Satellite', ESRI_ATTRIBUTION_HTML)
-          : descriptor.kind === 'carto'
-            ? fallbackToOsm(descriptor.label, CARTO_ATTRIBUTION_HTML)
-            : descriptor.kind === 'openfreemap'
-              ? fallbackToOsm(descriptor.label, OPENFREEMAP_ATTRIBUTION_HTML)
-              : {};
+          ? fallbackToOsm('Esri Satellite')
+          : descriptor.kind === 'carto' || descriptor.kind === 'openfreemap'
+            ? fallbackToOsm(descriptor.label)
+            : {};
       return { ...common, imagery, terrain, ...extras };
     }),
   };

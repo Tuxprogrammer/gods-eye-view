@@ -1,6 +1,6 @@
 #!/bin/sh
 # Refuses any commit that stages a file under deploy/local/ (the private,
-# host-specific deployment folder for docker.tuxhpc.net - real secrets and
+# host-specific deployment folder for the deploy host - real secrets and
 # internal infra details live there and must never reach a git object).
 # Enable once per checkout: git config core.hooksPath .githooks
 

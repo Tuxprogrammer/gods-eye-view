@@ -2,7 +2,7 @@ import { createAssetDirectorySource } from '../director/packs/source.js';
 import { createApplicationTools } from '../app/tools.js';
 import { installMobileUi } from '../ui/mobile/index.js';
 import { startStandaloneChrome } from './startupChrome.js';
-import { loadToolCatalog } from './toolCatalog.js';
+import { loadToolCatalog, loadWorkflowCatalog } from './toolCatalog.js';
 export function createStandaloneTools(options) {
   const tools = createApplicationTools({
     startChrome: startStandaloneChrome,
@@ -17,6 +17,7 @@ export function createStandaloneTools(options) {
         }),
       },
     },
+    workflowCatalog: loadWorkflowCatalog,
     ...options,
     voice: {
       supportedProviders: ['openai', 'gemini'],

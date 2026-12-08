@@ -257,3 +257,40 @@ html[data-ui='mobile'] #corner-actions {
   /* One above the FAB (150), so the open list draws over the mic. */
   z-index: 151;
 }
+
+/* The AI chat button sits beside the mic in the desktop dock; in the 52px FAB
+   it would hang off the screen edge over the mic. On a phone it is its own
+   round button in the right column, above the language picker, centred on
+   the mic. It is placed from the FAB's own box (the FAB is position:fixed,
+   12px in, with a 2px border): 98px up puts its foot 112px above the safe
+   bottom, clear of the picker (72px up, 32px tall). Inside the FAB's
+   stacking context (z 150) it stays under the picker's open list (151).
+   Its label is the aria-label. */
+html[data-ui='mobile'] #gev-voice-control #gev-chat-button {
+  position: absolute;
+  right: 0;
+  bottom: 98px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 2px solid rgba(0, 212, 255, 0.45);
+  border-radius: 50%;
+  background: var(--m-bg);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+  color: var(--m-accent);
+  touch-action: manipulation;
+}
+html[data-ui='mobile'] #gev-voice-control #gev-chat-button .gev-chat-label {
+  display: none;
+}
+/* The Stories button (StoriesView.vue) floats above every panel; over the
+   open chat it would cover the chat's text, as over the open sheet
+   (mobile-sheet.css). pages/voice.js sets the flag while the chat is open. */
+html[data-ui='mobile'][data-mobile-chat='open'] #hStories {
+  visibility: hidden;
+}

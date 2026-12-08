@@ -26,7 +26,8 @@ export function createCartoImagery(style) {
     tilingScheme: new Cesium.WebMercatorTilingScheme(),
     minimumLevel: 0,
     maximumLevel: 20,
-    credit: '© OpenStreetMap contributors © CARTO',
+    // On screen, as CARTO's terms ask (src/maps/openFreeMapRaster.js).
+    credit: new Cesium.Credit('© OpenStreetMap contributors © CARTO', true),
   });
 }
 
@@ -34,7 +35,7 @@ export function createEsriImagery() {
   return Cesium.ArcGisMapServerImageryProvider.fromUrl(
     'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer',
     {
-      credit: ESRI_IMAGERY_CREDIT,
+      credit: new Cesium.Credit(ESRI_IMAGERY_CREDIT, true),
       enablePickFeatures: false,
     },
   );

@@ -5,6 +5,7 @@ import { flyToForkStart } from '../fork/startupFlight.js';
 import { initCockpitCloudEffects } from '../cockpitCloudEffects.js';
 import { createViewSky } from '../viewSky.js';
 import { createViewFrameRate } from '../viewFrameRate.js';
+import { createViewQuality } from '../viewQuality.js';
 import { findGlobe } from '../render/rendererOf.js';
 import { useDisplayStore } from '../ui/stores/display.js';
 import { applicationPinia } from '../ui/vueRuntime.js';
@@ -40,7 +41,13 @@ export { START_VIEW };
  * Without it the search box finds only what is already loaded.
  */
 export function createApplicationControls({
-  scene: { viewer, mapStackController, operations, viewerDrawsEntity },
+  scene: {
+    viewer,
+    renderer,
+    mapStackController,
+    operations,
+    viewerDrawsEntity,
+  },
   loaderStatus,
   Controls = StyleManager,
   services,
@@ -84,10 +91,6 @@ export function createApplicationControls({
   defer(() => styleManager.orbitController.stop());
   defer(() => styleManager.hud.destroy());
   defer(() => styleManager.dispose());
-  // The previous multi-canvas weather compositor remains disabled. Cockpit
-  // clouds use a separate, capped low-resolution GPU pass that never attaches
-  // Cesium fog or post-process stages and is fully stopped in map mode.
-  const weatherEffects = null;
   // Where the renderer draws weather, it draws the cockpit's clouds too.
   const cockpitCloudEffects = findGlobe(viewer)?.weather
     ? null
@@ -97,15 +100,14 @@ export function createApplicationControls({
   defer(() => cockpitCloudEffects?.destroy());
   // The atmosphere, sun lighting, sun, moon, stars and Milky Way the user
   // chooses in the Display panel.
-  const viewSky = createViewSky(viewer, {
-    store: useDisplayStore(applicationPinia()),
-  });
+  const store = useDisplayStore(applicationPinia());
+  const viewSky = createViewSky(viewer, { store });
   defer(() => viewSky.destroy());
   // The most frames a second the globe draws, as the user sets it.
-  const viewFrameRate = createViewFrameRate({
-    store: useDisplayStore(applicationPinia()),
-  });
+  const viewFrameRate = createViewFrameRate({ store });
   defer(() => viewFrameRate.destroy());
+  const viewQuality = createViewQuality({ store, quality: renderer?.quality });
+  defer(() => viewQuality.destroy());
 
   // Fork: without a shared view, fly in to Huntsville (fork/startupFlight.js).
   if (!styleManager.hasShareState) {
@@ -115,5 +117,5 @@ export function createApplicationControls({
     loaderStatus.textContent = t('Restoring shared view...');
   }
 
-  return { styleManager, weatherEffects, cockpitCloudEffects };
+  return { styleManager, cockpitCloudEffects };
 }

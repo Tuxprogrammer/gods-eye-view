@@ -12,7 +12,15 @@ import {
   encodeLayerStateParams,
 } from '../data/layerState.js';
 import { encodeIdSwitches } from '../data/idSwitches.js';
-import { RETIRED_STYLES } from '../visualStylePolicy.js';
+import { clamp, wrapLongitude } from '../geo/vector.js';
+import { FORK_MAP_STACK_IDS } from '../fork/mapStacks.js';
+
+/**
+ * Styles the app no longer offers, by the name share links used: a view,
+ * link, scene or shot that names one opens on Normal instead of keeping
+ * whatever style was already showing.
+ */
+export const RETIRED_STYLES = Object.freeze(['snow']);
 
 /** Visual styles by internal name, with the name share links use. */
 export const STYLE_URL_NAMES = Object.freeze({
@@ -39,6 +47,11 @@ export const VIEW_MAPS = Object.freeze([
   'esri-imagery',
   'osm',
 ]);
+
+// Fork: a view (link, embed, MCP view tools) may also name this fork's
+// basemaps. VIEW_MAPS stays upstream's list: the share codec encodes it by
+// index, so a shared view keeps its own map default for these.
+const VIEW_MAP_CHOICES = Object.freeze([...VIEW_MAPS, ...FORK_MAP_STACK_IDS]);
 
 /**
  * What can be followed, the layer that shows it, and where the layer-state
@@ -120,7 +133,7 @@ export function lookAtPoint(camera) {
   return {
     lat: clamp(camera.lat + dLat, -90, 90),
     // Near a pole one step ahead can be several turns of the parallel.
-    lon: ((((lon + 180) % 360) + 360) % 360) - 180,
+    lon: wrapLongitude(lon),
   };
 }
 
@@ -155,7 +168,7 @@ export async function groundedLookAt(camera, terrain, signal) {
 }
 
 /** Annotation kinds the app draws, as in its annotate_map action. */
-export const VIEW_ANNOTATION_TYPES = Object.freeze([
+const VIEW_ANNOTATION_TYPES = Object.freeze([
   'pin',
   'highlight',
   'area',
@@ -211,7 +224,7 @@ export const VIEW_PROPERTIES = Object.freeze({
   }),
   map: Object.freeze({
     type: 'string',
-    enum: [...VIEW_MAPS],
+    enum: [...VIEW_MAP_CHOICES],
     description: 'Map imagery; photoreal is Google 3D tiles.',
   }),
   annotations: Object.freeze({
@@ -341,7 +354,6 @@ function annotationOf(input) {
     (entry.latitude !== undefined && entry.longitude !== undefined);
   return placed ? Object.freeze(entry) : null;
 }
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 /**
  * A complete view from its parts. `camera` needs lat and lon; the rest has
@@ -362,7 +374,7 @@ export function createView({
   if (RETIRED_STYLES.includes(style)) style = 'normal';
   if (style !== null && !VIEW_STYLES.includes(style))
     throw new TypeError(`Unknown view style: ${style}`);
-  if (map !== null && !VIEW_MAPS.includes(map))
+  if (map !== null && !VIEW_MAP_CHOICES.includes(map))
     throw new TypeError(`Unknown view map: ${map}`);
   const followed = follow ? FOLLOWABLE[follow.kind] : null;
   if (follow && !followed)
@@ -564,7 +576,7 @@ export function viewFromParams(params) {
       : Object.hasOwn(STYLES_BY_URL_NAME, params.get('style'))
         ? STYLES_BY_URL_NAME[params.get('style')]
         : null,
-    map: needs ? needs : VIEW_MAPS.includes(map) ? map : null,
+    map: needs ? needs : VIEW_MAP_CHOICES.includes(map) ? map : null,
     follow,
     annotations: annotationsFromParams(params),
     street_level: street,

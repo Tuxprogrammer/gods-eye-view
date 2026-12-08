@@ -4,10 +4,12 @@ import { installVueDom } from '../../testSupport/vueDom.mjs';
 
 let uninstall;
 let keepVoiceOutOfDockLayout;
+let followChatOpen;
 let holdRootClass;
 before(async () => {
   uninstall = installVueDom();
-  ({ keepVoiceOutOfDockLayout } = await import('./pages/voice.js'));
+  ({ keepVoiceOutOfDockLayout, followChatOpen } =
+    await import('./pages/voice.js'));
   ({ holdRootClass } = await import('../rail/rootClass.js'));
 });
 after(() => uninstall());
@@ -103,4 +105,37 @@ test('a voice control left outside the dock, or a class the dock let go of, is n
   leftover.remove();
   dock.remove();
   delete html.dataset.ui;
+});
+
+test('the root carries the chat flag only while the chat button reads expanded', async () => {
+  const html = document.documentElement;
+  const control = document.createElement('div');
+  control.id = 'gev-voice-control';
+  document.body.append(control);
+  const stop = followChatOpen(document, control);
+  assert.equal(html.dataset.mobileChat, undefined);
+  // The button mounts with the panel, then opens and closes the chat.
+  const button = document.createElement('button');
+  button.id = 'gev-chat-button';
+  button.setAttribute('aria-expanded', 'true');
+  control.append(button);
+  await settle();
+  assert.equal(html.dataset.mobileChat, 'open');
+  button.setAttribute('aria-expanded', 'false');
+  await settle();
+  assert.equal(html.dataset.mobileChat, undefined);
+  button.setAttribute('aria-expanded', 'true');
+  await settle();
+  button.remove();
+  await settle();
+  assert.equal(html.dataset.mobileChat, undefined);
+  // The whole control unmounting with the chat open drops the flag too.
+  control.append(button);
+  button.setAttribute('aria-expanded', 'true');
+  await settle();
+  assert.equal(html.dataset.mobileChat, 'open');
+  control.remove();
+  await settle();
+  assert.equal(html.dataset.mobileChat, undefined);
+  stop();
 });

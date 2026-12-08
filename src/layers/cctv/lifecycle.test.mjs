@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createLifecycle } from './lifecycle.js';
+import { createControls } from './controls.js';
 import { createSelection } from './selection.js';
 import { ownsCctvPick } from './pickIds.js';
 import { GIZMO_ID_PREFIX } from '../../data/cctvGizmo.js';
@@ -150,6 +151,7 @@ test("a click on a mission label over a camera's card never turns that camera on
       },
       ground: {
         resolveGroundPriors: async () => [],
+        shippedGroundPrior: () => null,
         currentSurfaceRegime: () => null,
       },
       rendering: inert({ refreshHorizonCulling: () => false }),
@@ -233,6 +235,7 @@ test('the card painted on top takes world clicks, whatever is drawn under it', a
     },
     ground: {
       resolveGroundPriors: async () => [],
+      shippedGroundPrior: () => null,
       currentSurfaceRegime: () => 'terrain-globe',
     },
     cards: { teardownAmbientCards: noop },
@@ -387,4 +390,116 @@ test('the card painted on top takes world clicks, whatever is drawn under it', a
   // A camera icon under another layer's card is that card's click.
   click({ set: 'cctv:fixture', id: 'cam-1' }, [foreignCard, ownCard], []);
   click({ set: 'cctv:fixture', id: 'cam-1' }, [], ['cam-1']);
+});
+
+test('moveStart immediately releases a hover-pinned camera card so it cannot ride up into high altitude', () => {
+  const { viewer, camera } = viewerWithCamera();
+  let hoverCleared = 0;
+  let ambientPushed = 0;
+  const state = {
+    _viewer: viewer,
+    _enabled: true,
+    _hoverCardId: 'cam-ruoholahti',
+  };
+  const lifecycle = createLifecycle({
+    state,
+    services: {
+      sprites: {},
+      activation: {},
+      picking: {},
+      focus: {},
+      render: {},
+    },
+    parts: {
+      rendering: { refreshHorizonCulling: () => false },
+      geometryQueue: { enqueueViewGeometry() {} },
+      hover: {
+        clearHoverCard() {
+          hoverCleared++;
+          state._hoverCardId = null;
+        },
+      },
+      cards: {
+        refreshAmbientCards() {},
+        pushAmbientCardEntries() {
+          ambientPushed++;
+        },
+      },
+      presentation: { notifyListeners() {} },
+      navigation: { reopenNearestCamera() {} },
+    },
+  });
+  lifecycle.attachViewListeners();
+  camera.emit('moveStart');
+  assert.equal(hoverCleared, 1);
+  assert.equal(ambientPushed, 1);
+  assert.equal(state._hoverCardId, null);
+  lifecycle.detachViewListeners();
+});
+
+test('getDetectableObjects gates auto-seeded active cameras at orbital/regional zoom and compacts agency codes', () => {
+  let heightM = 2_800_000;
+  const viewer = {};
+  bindRenderer(viewer, {
+    camera: {
+      pose: () => ({ height: heightM }),
+    },
+  });
+  const records = [
+    {
+      camera: { id: 'CA-caltrans-d6-d6-88' },
+      position: { x: 1, y: 2, z: 3 },
+    },
+    {
+      camera: { id: 'CA-caltrans-d4-d4-808' },
+      position: { x: 4, y: 5, z: 6 },
+    },
+  ];
+  const state = {
+    _viewer: viewer,
+    _enabled: true,
+    _cameraMoving: false,
+    _activeCameraId: 'CA-caltrans-d6-d6-88',
+    _activeCameraCardEnabled: false,
+    _showProjection: false,
+    _viewRecords: records,
+  };
+  const controls = createControls({
+    state,
+    services: {
+      render: { holdContinuousRender() {}, releaseContinuousRender() {} },
+      activation: { CCTV_ACTIVATION_RESULT: {} },
+    },
+    parts: { navigation: { canStepNearby: () => false } },
+    source: {},
+    presentation: {
+      detectMaxAltitudeM: 8_000,
+      detectMaxCount: 8,
+      compactDetectIds: true,
+    },
+  });
+
+  // 2.8 Mm orbit & 22 km regional: auto-seeded active camera emits ZERO stray pills.
+  assert.deepEqual(controls.methods.getDetectableObjects(), []);
+  heightM = 22_000;
+  assert.deepEqual(controls.methods.getDetectableObjects(), []);
+
+  // 3.2 km street zoom: steady even while camera is moving, with clean compact IDs.
+  heightM = 3_200;
+  state._cameraMoving = true;
+  const street = controls.methods.getDetectableObjects();
+  assert.deepEqual(
+    street.map((item) => item.id),
+    ['CAM-D6-88', 'CAM-D4-808'],
+  );
+
+  // Explicitly user-opened active camera shows at 22 km, still suppressed at 2.8 Mm orbit.
+  state._activeCameraCardEnabled = true;
+  heightM = 22_000;
+  assert.deepEqual(
+    controls.methods.getDetectableObjects().map((item) => item.id),
+    ['CAM-D6-88'],
+  );
+  heightM = 2_800_000;
+  assert.deepEqual(controls.methods.getDetectableObjects(), []);
 });

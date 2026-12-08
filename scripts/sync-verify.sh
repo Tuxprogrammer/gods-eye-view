@@ -35,7 +35,12 @@ run_checks() {
   if [ "$test_rc" -ne 0 ] && ! grep -q '^test: ' "$sig"; then
     echo "test: (unparsed failure)" >> "$sig"
   fi
-  npm run check:boundaries >/dev/null 2>&1 || echo "check:boundaries" >> "$sig"
+  # The fork's additions live in the local file (scripts/fork-boundaries.mjs);
+  # a commit from before that file existed runs the plain check.
+  local_flag=""
+  [ -f scripts/package-boundaries.local.json ] && local_flag="-- --local"
+  # shellcheck disable=SC2086
+  npm run check:boundaries $local_flag >/dev/null 2>&1 || echo "check:boundaries" >> "$sig"
   npm run format:check >/dev/null 2>&1 || echo "format:check" >> "$sig"
   sort -u -o "$sig" "$sig"
 }

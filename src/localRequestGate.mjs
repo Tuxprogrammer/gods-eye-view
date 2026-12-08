@@ -50,6 +50,19 @@ export function hasProxySignals(headers = {}) {
   );
 }
 
+/** A listed proxy may add one X-Forwarded-For and one HTTP(S) scheme. */
+function isSingleHopForwarding(headers) {
+  const proto = String(headers['x-forwarded-proto'] || '')
+    .trim()
+    .toLowerCase();
+  if (String(headers['x-forwarded-for'] || '').includes(',')) return false;
+  if (proto !== '' && proto !== 'http' && proto !== 'https') return false;
+  const rest = { ...headers };
+  delete rest['x-forwarded-for'];
+  delete rest['x-forwarded-proto'];
+  return !hasProxySignals(rest);
+}
+
 /**
  * Compute a request's own authority (an origin string) from its protocol and
  * Host header. Unlike the credential-panel gate's localhost-restricted
@@ -60,7 +73,7 @@ export function hasProxySignals(headers = {}) {
  * @param {string} protocol `http:` or `https:`
  * @returns {string|null}
  */
-function requestAuthority(hostHeader, protocol) {
+export function requestAuthority(hostHeader, protocol) {
   const raw = String(hostHeader || '')
     .trim()
     .toLowerCase();
@@ -102,6 +115,24 @@ export function parsePublicOrigins(value) {
 }
 
 /**
+ * Whether a parsed Origin is exactly `authority`: no credentials, path,
+ * query or fragment, and the same scheme, host and port.
+ * @param {URL} parsedOrigin
+ * @param {string|null} authority
+ * @returns {boolean}
+ */
+export function isExactOrigin(parsedOrigin, authority) {
+  return (
+    parsedOrigin.username === '' &&
+    parsedOrigin.password === '' &&
+    parsedOrigin.pathname === '/' &&
+    parsedOrigin.search === '' &&
+    parsedOrigin.hash === '' &&
+    parsedOrigin.origin === authority
+  );
+}
+
+/**
  * Decide whether a request to a cost-bearing/log endpoint is same-site enough
  * to admit. Pure: no I/O, no globals.
  *
@@ -113,7 +144,10 @@ export function parsePublicOrigins(value) {
  * same-origin`. Every other rule below still applies.
  *
  * Policy, in order:
- *  1. any reverse-proxy / CDN signal header present (PROXY_SIGNALS) → 403;
+ *  1. any reverse-proxy / CDN signal header present (PROXY_SIGNALS) → 403,
+ *     except that a request the caller marks `isTrustedProxy` may carry one
+ *     X-Forwarded-For address and one X-Forwarded-Proto of http/https. The
+ *     caller passes the scheme as `protocol`.
  *  2. `Sec-Fetch-Site` present and not `same-origin` / `none` → 403 (this is
  *     what blocks `<img src=...>` and cross-site navigation, which carry no
  *     Origin but do carry `Sec-Fetch-Site: cross-site`);
@@ -124,7 +158,7 @@ export function parsePublicOrigins(value) {
  *  4. otherwise ok. Non-browser loopback tools and the LAN opt-in (which may
  *     carry neither `Origin` nor `Sec-Fetch-Site`) pass here.
  *
- * @param {{hostHeader?: string, protocol?: string, origin?: string, secFetchSite?: string, proxyHeaders?: Record<string,string>, publicOrigins?: string[]}} req
+ * @param {{hostHeader?: string, protocol?: string, origin?: string, secFetchSite?: string, proxyHeaders?: Record<string,string>, isTrustedProxy?: boolean, publicOrigins?: string[]}} req
  * @returns {{ok: true} | {ok: false, status: 403, error: string}}
  */
 export function admitSameSiteRequest({
@@ -133,6 +167,7 @@ export function admitSameSiteRequest({
   origin,
   secFetchSite,
   proxyHeaders = {},
+  isTrustedProxy = false,
   publicOrigins = [],
 } = {}) {
   const site = String(secFetchSite || '')
@@ -141,10 +176,14 @@ export function admitSameSiteRequest({
   const hasOrigin = origin !== undefined && origin !== null && origin !== '';
   const publicOrigin = hasOrigin && publicOrigins.includes(String(origin));
   // (1) A request carrying reverse-proxy / CDN forwarding headers did not
-  // originate on this machine, whatever its socket says — unless the operator
-  // named the proxy's public origin and the browser vouches for this request.
+  // originate on this machine. Only a proxy the caller marks trusted may
+  // forward one hop — or, in this fork, any proxy serving one of the
+  // operator's public origins when the browser vouches for the request.
+  const proxied = isTrustedProxy
+    ? !isSingleHopForwarding(proxyHeaders)
+    : hasProxySignals(proxyHeaders);
   if (
-    hasProxySignals(proxyHeaders) &&
+    proxied &&
     !publicOrigin &&
     !(publicOrigins.length > 0 && !hasOrigin && site === 'same-origin')
   ) {
@@ -154,6 +193,7 @@ export function admitSameSiteRequest({
       error: 'Proxied requests are not accepted',
     };
   }
+
   // (2) The browser tells us when a request is cross-site. `none` is a typed
   // URL / bookmark; `same-origin` is the app itself. Anything else (cross-site,
   // same-site but cross-origin) is refused.
@@ -181,14 +221,7 @@ export function admitSameSiteRequest({
     } catch {
       return { ok: false, status: 403, error: 'Unrecognized Origin refused' };
     }
-    const exactOrigin =
-      parsedOrigin.username === '' &&
-      parsedOrigin.password === '' &&
-      parsedOrigin.pathname === '/' &&
-      parsedOrigin.search === '' &&
-      parsedOrigin.hash === '' &&
-      parsedOrigin.origin === authority;
-    if (!exactOrigin) {
+    if (!isExactOrigin(parsedOrigin, authority)) {
       return {
         ok: false,
         status: 403,

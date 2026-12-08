@@ -1,4 +1,4 @@
-# The production image GitLab CI builds for docker.tuxhpc.net (.gitlab-ci.yml
+# The production image GitLab CI builds for the deploy host (.gitlab-ci.yml
 # build:image passes -f Dockerfile.gev): `npm ci`, a production build with the
 # browser keys baked in, then `vite preview`. Upstream's own Dockerfile is a
 # separate dev-server container for compose.yaml and stays untouched here.

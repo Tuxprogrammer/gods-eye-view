@@ -20,22 +20,6 @@ html[data-ui='mobile'] body:not(.cockpit-mode) #view-switcher {
   display: none !important;
 }
 
-/* ---- Floating COCKPIT entry (moved to <body>; sits above the mic FAB) ---- */
-html[data-ui='mobile'] #cockpit-entry {
-  left: auto;
-  right: calc(var(--m-safe-r) + 12px);
-  bottom: calc(var(--m-safe-b) + 80px);
-  min-height: 48px;
-  padding: 0 18px;
-  border-radius: 24px;
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  touch-action: manipulation;
-}
-html[data-ui='mobile'] #cockpit-entry .material-symbols-outlined {
-  font-size: 22px;
-}
-
 /* ---- HUD: flat, viewport-first ---- */
 html[data-ui='mobile'] #cockpit-hud {
   perspective: none;

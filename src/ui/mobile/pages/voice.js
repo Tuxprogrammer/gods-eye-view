@@ -139,6 +139,41 @@ export function keepVoiceOutOfDockLayout(doc) {
   return () => observer.disconnect();
 }
 
+/**
+ * Upstream's Stories button floats above every panel, so over the open AI
+ * chat it would cover the chat's text, as over the open sheet. While the
+ * FAB's chat button reads expanded, <html> carries `data-mobile-chat="open"`
+ * and mobile-voice.css hides Stories. A root flag rather than a :has() on
+ * <html>: upstream keeps :has() off the page root (pageRootClasses.test.mjs).
+ * @param {Document} doc
+ * @param {Element} node The voice control (#gev-voice-control).
+ * @returns {() => void} Stops following the chat.
+ */
+export function followChatOpen(doc, node) {
+  const html = doc.documentElement;
+  const sync = () => {
+    const open =
+      node.isConnected &&
+      node.querySelector('#gev-chat-button')?.getAttribute('aria-expanded') ===
+        'true';
+    if (open) html.dataset.mobileChat = 'open';
+    else delete html.dataset.mobileChat;
+  };
+  sync();
+  if (typeof MutationObserver !== 'function') return () => {};
+  // The button itself comes and goes with the panel (VoiceControl.vue), and
+  // the whole control with voice (an unmounted control drops the flag).
+  const observer = new MutationObserver(sync);
+  observer.observe(node, {
+    attributes: true,
+    attributeFilter: ['aria-expanded'],
+    childList: true,
+    subtree: true,
+  });
+  if (node.parentNode) observer.observe(node.parentNode, { childList: true });
+  return () => observer.disconnect();
+}
+
 /** Move the control to <body>, style it as a FAB and wire touch behaviour. */
 function attachFab(node) {
   if (root === node) return;
@@ -147,6 +182,7 @@ function attachFab(node) {
   movePanel(node, document.body, FAB_KEY);
   node.dataset.mobileFab = 'true';
   keepVoiceOutOfDockLayout(document);
+  followChatOpen(document, node);
 
   const button = q('#gev-voice-button');
   let timer = 0;
