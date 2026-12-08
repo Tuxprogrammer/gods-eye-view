@@ -1,5 +1,7 @@
 # Mobile audit A: application shell, dock, layer panels, Display rail
 
+> An inventory of the tree at commit 03e9355b5 (2026-09-21). Its paths, line numbers and ids refer to that tree; many have since moved or gone (upstream rebuilt Context, CCTV, Radio and the templates). The phone UI as built is described in [DESIGN.md](DESIGN.md).
+
 Read-only audit for the planned touch/small-viewport rewrite. No source was edited.
 Slice: `scene-chrome.html`, `command-dock.html`, `layer-panels.html`, `display-controls.html` and the JS/CSS behind them.
 Line numbers are `file:line` at commit `5d6b944`. Template line numbers are per-file (not the concatenated `index.html`).

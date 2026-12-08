@@ -1,5 +1,7 @@
 # Mobile rewrite - Audit D: cross-cutting infrastructure (read-only)
 
+> An inventory of the tree at commit 03e9355b5 (2026-09-21). Its paths, line numbers and ids refer to that tree; many have since moved or gone (upstream rebuilt Context, CCTV, Radio and the templates). The phone UI as built is described in [DESIGN.md](DESIGN.md).
+
 Scope: Cesium viewer, input handling, build/template/CSS assembly, viewport/CSS
 hygiene, a single "mobile mode" mechanism, test/lint impact, and reusable QA
 scripts. No source was edited. Paths are relative to the repo root; line

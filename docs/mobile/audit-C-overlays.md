@@ -1,5 +1,7 @@
 # Mobile audit C: overlays, welcome, provider settings, voice, cards, annotations, feedback
 
+> An inventory of the tree at commit 03e9355b5 (2026-09-21). Its paths, line numbers and ids refer to that tree; many have since moved or gone (upstream rebuilt Context, CCTV, Radio and the templates). The phone UI as built is described in [DESIGN.md](DESIGN.md).
+
 Read-only audit for the touch/small-viewport rewrite. Desktop must stay untouched. No source was edited.
 Paths are relative to the repo root; `T:` = `src/ui/templates/`, `S:` = `src/ui/styles/`.
 

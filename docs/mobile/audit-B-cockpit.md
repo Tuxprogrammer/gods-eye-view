@@ -1,5 +1,7 @@
 # Mobile audit B: Cockpit, Context, CCTV, Radio
 
+> An inventory of the tree at commit 03e9355b5 (2026-09-21). Its paths, line numbers and ids refer to that tree; many have since moved or gone (upstream rebuilt Context, CCTV, Radio and the templates). The phone UI as built is described in [DESIGN.md](DESIGN.md).
+
 Read-only audit. No source was edited. Scope: `src/ui/templates/cockpit.html`, `context.html`, the CCTV and Radio markup (which lives in `layer-panels.html` and `scene-chrome.html`, not in a cctv/radio template), `src/ui/styles/{cockpit,cctv,radio}.css`, `src/ui/{cockpit*,context*,cctv*,radio*}.js`, `src/cockpit*.js`, `src/cctvFocus*.js`, `src/contextModePolicy.js`, plus their tests. Line numbers are as of commit 5d6b944.
 
 Legend for "Mobile treatment": **STAY** = remains on screen as a HUD/primary control; **MENU:x** = belongs in section x of the new mobile menu; **SHEET** = full-screen (or bottom) sheet.
